@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application - Motion Studios</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header + nav. `theme-toggle.js` will inject Day/Night controls into header-inner -->
+    <header>
+        <div class="header-inner">
+            <a class="brand" href="home.html">
+                <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios">
+                <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios">
+            </a>
+            
+            <nav>
+                <ul class="nav-list">
+                    <li><a class="nav-button" href="home.html">Home</a></li>
+                    <li><a class="nav-button" href="About.html">About</a></li>
+                    <li><a class="nav-button" href="contact.html">Contact</a></li>
+                    <li><a class="nav-button active" href="Application.html">Application</a></li>
+                </ul>   
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <h2>Application</h2>
+            <p class="speech-bubble">Please fill out the form below to apply to join Motion Studios. We'll review your submission and get back to you.</p>
+            <form class="application-form" onsubmit="return submitApplication(event)">
+                <div class="form-row">
+                    <label for="fullName">Full name</label>
+                    <input id="fullName" name="fullName" type="text" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="role">Role applying for</label>
+                    <select id="role" name="role" required>
+                        <option value="">Select a role</option>
+                        <option>Animator</option>
+                        <option>Storyboard Artist</option>
+                        <option>Background Artist</option>
+                        <option>Sound Designer</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <!-- Hidden row that appears when 'Other' is selected -->
+                <div class="form-row" id="other-role-row" style="display:none;">
+                    <label for="otherRole">Other role (please specify)</label>
+                    <input id="otherRole" name="otherRole" type="text" placeholder="e.g. Motion Graphics Lead">
+                </div>
+
+                <div class="form-row">
+                    <label for="portfolio">Portfolio link</label>
+                    <input id="portfolio" name="portfolio" type="url" placeholder="https://">
+                </div>
+
+                <!-- CV upload removed (submissions will be sent via email). -->
+
+                <div class="form-row">
+                    <label for="message">Tell us about yourself</label>
+                    <textarea id="message" name="message" rows="6" placeholder="A short bio, relevant experience, and links to work"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="join-button">Submit Application</button>
+                    <a class="cta-button" href="home.html">Back to Home</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="brand" href="home.html">
+                    <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios logo">
+                    <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios logo">
+                </a>
+                <div class="footer-tag">Crafting animated stories</div>
+            </div>
+            <div class="footer-links">
+                <a href="home.html">Home</a>
+                <a href="About.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="footer-right">
+                <div>&copy; 2026 Motion Studios</div>
+                <div>All rights reserved</div>
+            </div>
+        </div>
+    </footer>
+
+<script src="theme-toggle.js"></script>
+<!-- Theme toggle + form submission script. Theme script injects toggle buttons. -->
+<script src="theme-toggle.js"></script>
+<script src="comic-effects.js"></script>
+<script src="animations.js"></script>
+<script src="events.js"></script>
+<script>
+// To enable automatic submissions, create a free Formspree form and set its ID below.
+// Example: const FORMSPREE_FORM_ID = 'xyzzab';
+const FORMSPREE_FORM_ID = 'xykqzvak';
+
+// Optional email API endpoint (local server or deployed service)
+const EMAIL_API = 'http://localhost:3000/api/send-application';
+
+// Optional EmailJS client-side configuration (allows automatic emails without running a server)
+// To enable, set these values to your EmailJS account/service/template IDs.
+// Example: EMAILJS_USER_ID = 'user_xxx', EMAILJS_SERVICE_ID = 'service_xxx', EMAILJS_TEMPLATE_ID = 'template_xxx'
+const EMAILJS_USER_ID = 'bLehXsTfnd5cnUVxA';
+const EMAILJS_SERVICE_ID = 'service_ay86f7t';
+const EMAILJS_TEMPLATE_ID = '__ejs-test-mail-service__';
+
+async function submitApplication(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+
+    // If user selected 'Other' as the role, replace the role value with the specified text
+    const selectedRole = data.get('role');
+    if (selectedRole === 'Other') {
+        const otherVal = (document.getElementById('otherRole') || {}).value || '';
+        if (!otherVal.trim()) {
+            alert('Please specify the role you are applying for.');
+            document.getElementById('otherRole').focus();
+            return false;
+        }
+        data.set('role', otherVal.trim());
+    }
+
+    // Fire applicant notification (download + mailto) regardless of backend result
+    try { sendApplicantNotification(data); } catch (err) { console.error('Notify error', err); }
+
+    // Try to call the email API to send automated emails (owner + applicant)
+    if (typeof EMAIL_API !== 'undefined' && EMAIL_API) {
+        try {
+            fetch(EMAIL_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullName: data.get('fullName'),
+                    email: data.get('email'),
+                    role: data.get('role'),
+                    portfolio: data.get('portfolio'),
+                    message: data.get('message')
+                })
+            }).then(r => r.json()).then(json => console.log('email-api', json)).catch(e => console.warn('email-api error', e));
+        } catch (e) { console.warn('email-api client error', e); }
+    }
+
+    // If EmailJS config is present, attempt client-side send (no server required)
+    if (EMAILJS_USER_ID && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
+        try { sendViaEmailJS(data).catch(e => console.warn('emailjs error', e)); } catch (e) { console.warn('emailjs launch error', e); }
+    }
+
+    // (visual) comic burst is handled on button click; do not await here
+
+    if (FORMSPREE_FORM_ID) {
+        // Submit to Formspree endpoint
+        fetch('https://formspree.io/f/' + FORMSPREE_FORM_ID, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: data
+        }).then(async (res) => {
+            if (res.ok) {
+                form.reset();
+                // Allow the download/mailto to start then redirect
+                setTimeout(()=> window.location.href = 'thank-you.html', 700);
+            } else {
+                const err = await res.json().catch(() => ({}));
+                console.error('Formspree error', err);
+                alert('Submission failed. Falling back to email client.');
+                sendMailFallback(data);
+            }
+        }).catch((err) => {
+            console.error('Network error', err);
+            alert('Network error. Falling back to email client.');
+            sendMailFallback(data);
+        });
+    } else {
+        // No Formspree ID configured — use mail client fallback
+        sendMailFallback(data);
+    }
+
+    return false;
+}
+
+function sendMailFallback(formData) {
+    const name = formData.get('fullName') || '';
+    const email = formData.get('email') || '';
+    const role = formData.get('role') || '';
+    const portfolio = formData.get('portfolio') || '';
+    const message = formData.get('message') || '';
+
+    // Email site owner with the submission data using mail client
+    const subject = `Application from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\nRole: ${role}\nPortfolio: ${portfolio}\n\nMessage:\n${message}`;
+    const mailto = 'mailto:busin3386@gmail.com'
+        + '?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+    // open owner's mail client
+    window.location.href = mailto;
+}
+
+/* Create and download the 'The information to keep in mind.txt' file for applicant */
+function createAndDownloadInfoTxt(formData) {
+    const name = formData.get('fullName') || '';
+    const content = `When joining this team, please keep in mind the following:\n\n- This project may fumble and there is a risk you will spend time that does not lead to immediate payment.\n- Join primarily for the fun, learning, and collaboration.\n- If the film/project becomes successful, contributors may receive equal royalties/money.\n- Participation is a gamble: you are investing your time and may not receive payment.\n- You may quit at any time, but know that leaving may mean you have lost time or potential earnings.\n\nThank you for applying to Motion Studios.\n\nApplicant: ${name}\n`;
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'The information to keep in mind.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 2000);
+}
+
+/* Compose a notification to the applicant using mailto and start downloading the info file */
+function sendApplicantNotification(formData) {
+    const name = formData.get('fullName') || '';
+    const email = formData.get('email') || '';
+    if (!email) return;
+
+    // Start the download of the information txt
+    try { createAndDownloadInfoTxt(formData); } catch (e) { console.error('Download failed', e); }
+
+    const subject = 'Motion Studios — Application Received';
+    const body = `Hi ${name || 'Applicant'},\n\nThank you for applying to Motion Studios. We have received your application and it is being reviewed. Please keep the downloaded file 'The information to keep in mind.txt' for details about participation and royalties.\n\nBest,\nMotion Studios`; 
+
+    const mailto = 'mailto:' + encodeURIComponent(email)
+        + '?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+    // Open mail client compose window for the applicant (user may need to send it manually).
+    window.open(mailto, '_blank');
+}
+
+// EmailJS client-side: send email with README attachment (if EmailJS config provided)
+async function sendViaEmailJS(formData) {
+    // fetch the README from the email-server folder if present
+    let readmeBase64 = null;
+    let readmeName = '';
+    try {
+        const readmePath = 'email-server/README_SERVER.md';
+        const r = await fetch(readmePath);
+        if (r.ok) {
+            const buf = await r.arrayBuffer();
+            const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+            readmeBase64 = 'data:text/markdown;base64,' + b64;
+            readmeName = 'README_SERVER.md';
+        }
+    } catch (e) { /* ignore if not found */ }
+
+    const payload = {
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_USER_ID,
+        template_params: {
+            fullName: formData.get('fullName') || '',
+            email: formData.get('email') || '',
+            role: formData.get('role') || '',
+            portfolio: formData.get('portfolio') || '',
+            message: formData.get('message') || ''
+        }
+    };
+
+    if (readmeBase64) {
+        // EmailJS supports attachments via an `attachments` array in their REST API
+        payload['attachments'] = [{ name: readmeName, data: readmeBase64 }];
+    }
+
+    // POST to EmailJS REST API
+    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('EmailJS send failed: ' + res.status);
+    return res.json();
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    requestAnimationFrame(() => document.body.classList.add('loaded'));
+    (function initSlides(){
+        const s = document.querySelector('.hero-slideshow');
+        if(!s) return;
+        const slides = Array.from(s.querySelectorAll('.slide'));
+        const dots = Array.from(s.querySelectorAll('.dot'));
+        let idx = slides.findIndex(sl => sl.classList.contains('active'));
+        if(idx < 0) idx = 0;
+        const interval = parseInt(s.dataset.interval || 4500,10);
+        let timer = setInterval(next, interval);
+        function show(i){
+            slides.forEach((sl,si)=> sl.classList.toggle('active', si===i));
+            dots.forEach((d,di)=> d.classList.toggle('active', di===i));
+        }
+        function next(){ idx = (idx+1) % slides.length; show(idx);} 
+        dots.forEach(d => d.addEventListener('click', ()=>{ clearInterval(timer); idx = Number(d.dataset.index); show(idx); timer = setInterval(next, interval); }));
+    })();
+
+    // Attach Pow! comic burst to the submit button (visual only)
+    (function attachSubmitBurst(){
+        const form = document.querySelector('.application-form');
+        if(!form) return;
+        const btn = form.querySelector('button[type=submit]');
+        if(!btn) return;
+        btn.addEventListener('click', function(){
+            try { window.showComic && window.showComic('Pow!', { target: btn }); } catch(e) { /* ignore */ }
+        });
+    })();
+
+    // Role -> Other behavior: show an input when 'Other' is selected
+    (function initRoleOther(){
+        const roleSelect = document.getElementById('role');
+        const otherRow = document.getElementById('other-role-row');
+        const otherInput = document.getElementById('otherRole');
+        if (!roleSelect || !otherRow || !otherInput) return;
+        function update() {
+            if (roleSelect.value === 'Other') {
+                otherRow.style.display = 'block';
+                otherInput.required = true;
+            } else {
+                otherRow.style.display = 'none';
+                otherInput.required = false;
+                otherInput.value = '';
+            }
+        }
+        roleSelect.addEventListener('change', update);
+        // initialize on load in case form was pre-filled
+        update();
+    })();
+
+    // Speech-bubble dropdown for the role select
+    (function speechDropdown(){
+        const select = document.getElementById('role');
+        if(!select) return;
+
+        let dropdown = null;
+
+        function buildDropdown(){
+            // remove existing
+            if(dropdown && dropdown.parentNode) dropdown.parentNode.removeChild(dropdown);
+            dropdown = document.createElement('div');
+            dropdown.className = 'speech-dropdown';
+            const opts = Array.from(select.options).map(o => ({value: o.value, text: o.text}));
+            opts.forEach(o => {
+                const item = document.createElement('div');
+                item.className = 'sd-option';
+                item.tabIndex = 0;
+                item.dataset.value = o.value;
+                item.textContent = o.text;
+                item.addEventListener('click', ()=> choose(o.value));
+                item.addEventListener('keydown', (ev)=>{ if(ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose(o.value); } });
+                dropdown.appendChild(item);
+            });
+            document.body.appendChild(dropdown);
+        }
+
+        function positionDropdown(){
+            if(!dropdown) return;
+            const r = select.getBoundingClientRect();
+            dropdown.style.minWidth = Math.max(r.width, 220) + 'px';
+            // place below the select, shifted a bit
+            dropdown.style.left = (window.scrollX + r.left) + 'px';
+            dropdown.style.top = (window.scrollY + r.bottom + 8) + 'px';
+        }
+
+        function openDropdown(){
+            buildDropdown();
+            positionDropdown();
+            requestAnimationFrame(()=> dropdown.classList.add('animate-in'));
+            document.addEventListener('click', onDocClick);
+            document.addEventListener('keydown', onKey);
+        }
+
+        function closeDropdown(){
+            if(!dropdown) return;
+            try { dropdown.classList.remove('animate-in'); } catch(e){}
+            if(dropdown.parentNode) dropdown.parentNode.removeChild(dropdown);
+            dropdown = null;
+            document.removeEventListener('click', onDocClick);
+            document.removeEventListener('keydown', onKey);
+        }
+
+        function choose(val){
+            // set select value and trigger change
+            select.value = val;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            closeDropdown();
+        }
+
+        function onDocClick(e){
+            if(!dropdown) return;
+            if(e.target.closest('.speech-dropdown') || e.target === select) return;
+            closeDropdown();
+        }
+
+        function onKey(e){
+            if(e.key === 'Escape') closeDropdown();
+        }
+
+        // prevent default native open on mousedown; open our bubble instead
+        select.addEventListener('mousedown', function(e){
+            e.preventDefault();
+            if(dropdown) { closeDropdown(); return; }
+            openDropdown();
+        });
+
+        // reposition on resize/scroll
+        window.addEventListener('resize', ()=> positionDropdown());
+        window.addEventListener('scroll', ()=> positionDropdown());
+    })();
+});
+</script>
+
+</body>
+</html>

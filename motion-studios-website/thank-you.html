@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thank You - Motion Studios</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header area: brand + navigation. Theme controls are injected by `theme-toggle.js` -->
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="home.html">
+        <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios">
+        <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios">
+      </a>
+      
+      <nav>
+        <ul class="nav-list">
+          <li><a class="nav-button" href="home.html">Home</a></li>
+          <li><a class="nav-button" href="About.html">About</a></li>
+          <li><a class="nav-button" href="contact.html">Contact</a></li>
+          <li><a class="nav-button" href="Application.html">Application</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Thanks — we received your application</h2>
+      <p>Thanks for applying to Motion Studios. We'll review your submission and contact you if there's a fit.</p>
+      <p><a class="cta-button" href="home.html">Return to Home</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="home.html">
+          <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios logo">
+          <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios logo">
+        </a>
+        <div class="footer-tag">Crafting animated stories</div>
+      </div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="About.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-right">
+        <div>&copy; 2026 Motion Studios</div>
+        <div>All rights reserved</div>
+      </div>
+    </div>
+  </footer>
+  <script>
+  </script>
+  <script src="theme-toggle.js"></script>
+  <!-- Include theme toggle so the header shows Day/Night controls -->
+  <script src="theme-toggle.js"></script>
+  <script src="comic-effects.js"></script>
+  <script src="animations.js"></script>
+  <script src="events.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      requestAnimationFrame(() => document.body.classList.add('loaded'));
+    });
+  </script>
+</body>
+</html>

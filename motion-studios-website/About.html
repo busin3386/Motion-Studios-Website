@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Motion Studios</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header: brand + navigation. Theme toggle injected by `theme-toggle.js` -->
+    <header>
+        <div class="header-inner">
+            <a class="brand" href="home.html">
+                <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios">
+                <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios">
+            </a>
+            
+            <nav>
+                <ul class="nav-list">
+                    <li><a class="nav-button" href="home.html">Home</a></li>
+                    <li><a class="nav-button active" href="About.html">About</a></li>
+                    <li><a class="nav-button" href="contact.html">Contact</a></li>
+                    <li><a class="nav-button" href="Application.html">Application</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <h2>About Motion Studio</h2>
+            <p>Motion Studios is an independent animation studio founded by Karabo Masangane in February 2026.
+
+What started as an idea soon became something bigger. In March 2026, Motion Studios officially began operating after the original team members stepped away and abandoned the project. Instead of stopping, Karabo decided to continue building the studio and push forward independently.
+
+Today, Motion Studios is focused on creating original animated stories and proving that creativity, passion, and determination can exist without a large budget or a big company behind them.
+
+The studio is currently developing a zero-budget animated film, showing that great ideas and strong storytelling can come from anywhere.
+
+Motion Studios is built with collaboration in mind and is actively looking for people who want to create, learn, and grow together through animation and filmmaking.
+
+The studio currently has two sections:
+
+Motion Studios – The main animation and film production division focused on creating original animated projects.
+
+Background Films – A backup company and supporting division created to help expand and support future productions and creative work.
+
+Motion Studios believes in building stories that inspire and show that African animation and technology can stand proudly on a global stage.</p>
+        </section>
+
+        <section>
+            <h2>Join Us</h2>
+            <p>Interested in joining Motion Studios? Click the button below to submit your application and become part of our creative team.</p>
+            <a class="join-button" href="Application.html">Apply Now</a>
+        </section>
+
+        <section>
+            <h2>Important: Read Before Applying</h2>
+            <div class="important-note">
+                <strong>Keep in mind:</strong>
+                <p>This project may fumble and you may not receive immediate payment — join primarily for the fun, learning, and creative experience. If the film becomes successful, contributors may receive equal royalties/money, but participation is a gamble: you are investing your time and may lose money. You may quit at any time, but leaving could mean lost time or potential earnings.</p>
+            </div>
+        </section>
+    </main>
+
+        <footer>
+                <p></p>
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a class="brand" href="home.html">
+                        <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios logo">
+                        <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios logo">
+                    </a>
+                    <div class="footer-tag">Crafting animated stories</div>
+                </div>
+                <div class="footer-links">
+                    <a href="home.html">Home</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="Application.html">Apply</a>
+                </div>
+                <div class="footer-right">
+                    <div>&copy; 2026 Motion Studios</div>
+                    <div>All rights reserved</div>
+                </div>
+            </div>
+        </footer>
+        <script src="theme-toggle.js"></script>
+        <script src="comic-effects.js"></script>
+        <script src="animations.js"></script>
+        <script src="events.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            requestAnimationFrame(() => document.body.classList.add('loaded'));
+            (function initSlides(){
+                const s = document.querySelector('.hero-slideshow');
+                if(!s) return;
+                const slides = Array.from(s.querySelectorAll('.slide'));
+                const dots = Array.from(s.querySelectorAll('.dot'));
+                let idx = slides.findIndex(sl => sl.classList.contains('active'));
+                if(idx < 0) idx = 0;
+                const interval = parseInt(s.dataset.interval || 4500,10);
+                let timer = setInterval(next, interval);
+                function show(i){
+                    slides.forEach((sl,si)=> sl.classList.toggle('active', si===i));
+                    dots.forEach((d,di)=> d.classList.toggle('active', di===i));
+                }
+                function next(){ idx = (idx+1) % slides.length; show(idx);} 
+                dots.forEach(d => d.addEventListener('click', ()=>{ clearInterval(timer); idx = Number(d.dataset.index); show(idx); timer = setInterval(next, interval); }));
+            })();
+        });
+        </script>

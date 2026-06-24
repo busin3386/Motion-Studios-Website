@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Motion Studios</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Motion Studios - home of original animated stories and collaborative projects.">
+</head>
+<body>
+    <!-- Header: brand + navigation. Theme toggle buttons are injected here by theme-toggle.js -->
+    <header>
+        <div class="header-inner">
+            <a class="brand" href="home.html">
+                <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios">
+                <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios">
+            </a>
+            
+            <nav>
+                <ul class="nav-list">
+                    <li><a class="nav-button active" href="home.html">Home</a></li>
+                    <li><a class="nav-button" href="About.html">About</a></li>
+                    <li><a class="nav-button" href="contact.html">Contact</a></li>
+                    <li><a class="nav-button" href="Application.html">Application</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero: top promotional area. Slideshow controlled by script below -->
+        <section class="hero">
+            <div class="hero-slideshow" data-interval="4500">
+                <div class="slide active" style="background: linear-gradient(135deg,#ff7f11 0%, #ffb86b 100%);">
+                    <div class="slide-content">
+                        <h2>Welcome to Motion Studios</h2>
+                        <p>Original animation and collaborative projects crafted with passion.</p>
+                        <a class="cta-button" href="About.html">Explore Our Story</a>
+                    </div>
+                </div>
+                <div class="slide story" style="background: linear-gradient(135deg,#094074 0%, #2b6a9b 100%);">
+                    <div class="slide-content">
+                        <h2>We Tell Stories</h2>
+                        <p>From concept to screen — small teams, big ideas.</p>
+                        <a class="cta-button" href="About.html">See Our Work</a>
+                    </div>
+                </div>
+                <div class="slide" style="background: linear-gradient(135deg,#ff7f11 0%, #094074 100%);">
+                    <div class="slide-content">
+                        <h2>Join Our Team</h2>
+                        <p>Collaborate, learn, and help build original animated projects.</p>
+                        <a class="cta-button" href="Application.html">Apply Now</a>
+                    </div>
+                </div>
+                <div class="slideshow-dots">
+                    <button class="dot active" data-index="0" aria-label="Slide 1"></button>
+                    <button class="dot" data-index="1" aria-label="Slide 2"></button>
+                    <button class="dot" data-index="2" aria-label="Slide 3"></button>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Featured Project</h2>
+            <p>We're currently developing a zero-budget animated film—focused on strong storytelling and imaginative visuals.</p>
+        </section>
+
+        <section class="gallery-section">
+            <h2>Recent Work</h2>
+            <p>Click the frame to add or replace an image.</p>
+            <div class="image-grid single-large">
+                <div class="image-frame large"><span>Large Picture Slot</span></div>
+            </div>
+        </section>
+    </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a class="brand" href="home.html">
+                        <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios logo">
+                        <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios logo">
+                    </a>
+                    <div class="footer-tag">Crafting animated stories</div>
+                </div>
+                <div class="footer-links">
+                    <a href="About.html">About</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="Application.html">Apply</a>
+                </div>
+                <div class="footer-right">
+                    <div>&copy; 2026 Motion Studios</div>
+                    <div>All rights reserved</div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Theme toggle script injects Day/Night buttons. Slide script handles hero slideshow. -->
+        <script src="theme-toggle.js"></script>
+        <script src="comic-effects.js"></script>
+        <script src="animations.js"></script>
+        <script src="events.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            requestAnimationFrame(() => document.body.classList.add('loaded'));
+            (function initSlides(){
+                const s = document.querySelector('.hero-slideshow');
+                if(!s) return;
+                const slides = Array.from(s.querySelectorAll('.slide'));
+                const dots = Array.from(s.querySelectorAll('.dot'));
+                let idx = slides.findIndex(sl => sl.classList.contains('active'));
+                if(idx < 0) idx = 0;
+                const interval = parseInt(s.dataset.interval || 4500,10);
+                let timer = setInterval(next, interval);
+                function show(i){
+                    slides.forEach((sl,si)=> sl.classList.toggle('active', si===i));
+                    dots.forEach((d,di)=> d.classList.toggle('active', di===i));
+                }
+                function next(){ idx = (idx+1) % slides.length; show(idx);} 
+                dots.forEach(d => d.addEventListener('click', ()=>{ clearInterval(timer); idx = Number(d.dataset.index); show(idx); timer = setInterval(next, interval); }));
+            })();
+        });
+        </script>
+
+</body>
+</html>
