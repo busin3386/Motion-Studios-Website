@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin — Motion Studios</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="home.html">
+        <img src="logo-light.svg" class="site-logo logo-light" alt="Motion Studios">
+        <img src="logo-dark.svg" class="site-logo logo-dark" alt="Motion Studios">
+      </a>
+      <div style="font-weight:800;color:var(--muted)">Admin</div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Submissions</h2>
+      <div id="admin-list">Loading…</div>
+    </section>
+  </main>
+
+<script>
+const API_BASE = 'http://localhost:3000';
+async function loadSubmissions(){
+  const r = await fetch(API_BASE + '/api/submissions');
+  const json = await r.json();
+  const list = json.submissions || [];
+  const container = document.getElementById('admin-list');
+  if (!list.length) { container.innerHTML = '<p>No submissions yet.</p>'; return; }
+  const table = document.createElement('table');
+  table.style.width = '100%';
+  table.innerHTML = '<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>';
+  const tbody = document.createElement('tbody');
+  list.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(s.fullName)}</td><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.role||'')}</td><td>${escapeHtml((s.message||'').slice(0,120))}</td><td>${s.accepted?('Accepted at '+(s.acceptedAt||'')):'Pending'}</td>`;
+    const td = document.createElement('td');
+    if (!s.accepted) {
+      const btn = document.createElement('button'); btn.textContent = 'Accept';
+      btn.addEventListener('click', ()=> acceptSubmission(s.id, btn));
+      td.appendChild(btn);
+    }
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  container.innerHTML = '';
+  container.appendChild(table);
+}
+
+function escapeHtml(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function acceptSubmission(id, btn){
+  btn.disabled = true; btn.textContent = 'Accepting…';
+  const r = await fetch(API_BASE + '/api/accept-json', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ submissionId: id }) });
+  const j = await r.json();
+  if (j.ok) { btn.textContent = 'Accepted'; loadSubmissions(); }
+  else { btn.textContent = 'Error'; }
+}
+
+loadSubmissions();
+
+// SSE to update list when new submission arrives
+const es = new EventSource(API_BASE + '/api/events');
+es.addEventListener('new-submission', e => { loadSubmissions(); });
+</script>
+</body>
+</html>
